@@ -18,10 +18,8 @@ public class CategoriaFlyweightFactory {//Objeto que se encarga de crear y gesti
             return null;
         }
         
-        //Busca si ya existe un objeto Flyweight para esa categoría.
-        //Si existe, devuelve la misma instancia.
-        //Si no existe, crea una nueva y la almacena.
-        //Los siguientes platos que tengan esa categoría reutilizarán el objeto
+        //Busca si ya existe un objeto Flyweight para esa categoría. Si existe, devuelve la misma instancia.
+        //Si no existe, crea una nueva y la almacena.Los siguientes platos que tengan esa categoría reutilizarán el objeto
         return categorias.computeIfAbsent(categoria.getId_categoria(),id -> new CategoriaFlyweight(id,categoria.getNombre()));
     }
 
