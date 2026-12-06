@@ -24,11 +24,13 @@
             <div class="collapse navbar-collapse justify-content-end" id="m">
                 <ul class="navbar-nav gap-1 align-items-lg-center">
                     <li><a class="nav-link" href="/pedido/platos"><i class="bi bi-grid"></i>Platos</a></li>
-                    <li><a class="nav-link" href="/cliente/loginCliente"><i class="bi bi-box-arrow-in-right"></i>Iniciar Sesión</a></li>
+                    <li><a class="nav-link" href="/cliente/loginCliente"><i class="bi bi-box-arrow-in-right"></i>Iniciar
+                            Sesión</a></li>
                     <li><a class="nav-link" href="/cliente/nuevo"><i class="bi bi-person-plus"></i>Registrarse</a></li>
                     <li><a class="nav-link active" href="/compras/mostrarCarrito"><i class="bi bi-bag"></i>Pedidos</a>
                     </li>
-                    <li><a class="nav-link worker" href="/trabajador/login"><i class="bi bi-person-badge"></i>Acceso Trabajadores</a></li>
+                    <li><a class="nav-link worker" href="/trabajador/login"><i class="bi bi-person-badge"></i>Acceso
+                            Trabajadores</a></li>
                 </ul>
             </div>
         </div>
@@ -73,7 +75,8 @@
                                         </th:block>
                                     </th:block>
                                     <tr th:if="${compra.detalles == null or compra.detalles.isEmpty()}">
-                                        <td colspan="5" class="text-center text-muted py-4">No tienes ningún pedido por el momento.</td>
+                                        <td colspan="5" class="text-center text-muted py-4">No tienes ningún pedido por
+                                            el momento.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -83,9 +86,26 @@
                 <div class="col-lg-4">
                     <div class="card-sge p-4">
                         <h5 class="fw-bold mb-3">Resumen</h5>
-                        <div class="sum-row"><span>Subtotal</span><span th:text="${compra.total}"></span></div>
-                        <div class="sum-row"><span>Envío</span><span>Gratis</span></div>
-                        <div class="sum-total"><span>Total</span><span th:text="${compra.total}"></span></div>
+                        <div class="sum-row">
+                            <span>Subtotal</span>
+                            <span th:text="'S/ ' + ${#numbers.formatDecimal(subtotal, 1, 2)}"></span>
+                        </div>
+
+                        <div class="sum-row">
+                            <span>Envío</span>
+                            <span>Gratis</span>
+                        </div>
+
+                        <div class="sum-row" th:if="${descuento > 0}">
+                            <span>Descuento</span>
+                            <span class="text-success" th:text="'- S/ ' + ${#numbers.formatDecimal(descuento, 1, 2)}">
+                            </span>
+                        </div>
+
+                        <div class="sum-total">
+                            <span>Total</span>
+                            <span th:text="'S/ ' + ${#numbers.formatDecimal(totalFinal, 1, 2)}"></span>
+                        </div>
                         <form action="/compras/comprar" method="post"><button type="submit"
                                 class="btn btn-ok w-100 mt-4"><i class="bi bi-lock me-1"></i>Comprar</button></form>
                         <a href="/pedido/platos" class="btn btn-outline-secondary w-100 mt-2 rounded-3">Seguir viendo

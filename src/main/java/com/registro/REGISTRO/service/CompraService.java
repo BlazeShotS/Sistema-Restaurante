@@ -6,25 +6,23 @@ import com.registro.REGISTRO.model.Compra;
 import com.registro.REGISTRO.model.CompraDetallePedido;
 import com.registro.REGISTRO.repository.CompraDetallePedidoRepository;
 import com.registro.REGISTRO.repository.CompraRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class CompraService {
     
-    @Autowired
-    private CompraRepository compraRepository;
-    
-    @Autowired
-    private CompraDetallePedidoRepository compradetallepedidoRepository;
-    
-        
+    private final CompraRepository compraRepository;    
+    private final CompraDetallePedidoRepository compradetallepedidoRepository;
+
+    CompraService(CompraRepository compraRepository, CompraDetallePedidoRepository compradetallepedidoRepository) {
+        this.compraRepository = compraRepository;
+        this.compradetallepedidoRepository = compradetallepedidoRepository;
+    }        
     
     // busca una compra asociada a un cliente cuyo campo fechaCompra esté vacío
     public Compra obtenerCompraActiva(Cliente cliente) {
         return compraRepository.findByClienteAndFechaCompraIsNull(cliente);
-    }
-   
+    }   
     
     public void finalizarCompra(Compra compra) {
         // Primero, guardamos la compra en la base de datos para que tenga un id_compra asignado.

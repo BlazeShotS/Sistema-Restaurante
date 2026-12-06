@@ -38,7 +38,7 @@ public class PlatoController {
         this.categoriaService = categoriaService;
         this.categoriaFlyweightFactory = categoriaFlyweightFactory;
     }
-
+    
     private final PlatoService platoService;        
     private final TrabajadorService trabajadorService;
     private final CategoriaService categoriaService;
@@ -60,7 +60,7 @@ public class PlatoController {
         model.addAttribute("platos", platos);
 
         return "plato-list";
-    } 
+    }
 
     @GetMapping("/mostrarPlatos") 
     public String mostrarLogin() {

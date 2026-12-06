@@ -9,11 +9,12 @@ import com.registro.REGISTRO.service.ClienteService;
 import com.registro.REGISTRO.service.CompraDetallePedidoService;
 import com.registro.REGISTRO.service.CompraService;
 import com.registro.REGISTRO.service.PlatoService;
+import com.registro.REGISTRO.strategy.CalculadoraDescuento;
+
 import jakarta.servlet.http.HttpSession;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,28 +24,27 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 
-
+//Strategy permite separar distintas formas de realizar una misma operación en diferentes clases, evitando concentrar todos los algoritmos en una sola clase.
 @Controller
 @RequestMapping("/compras")
 public class CompraController {
     
-    @Autowired
-    private PlatoService platoService;
-    @Autowired
-    private CompraService compraService;    
-    @Autowired
-    private CompraDetallePedidoService compradetallepedidoService;    
-    @Autowired
-    private ClienteService clienteService;
+    private final PlatoService platoService;
+    private final CompraService compraService;          
+    private final ClienteService clienteService;
+    private final CalculadoraDescuento calculadoraDescuento;
 
+    CompraController(PlatoService platoService, CompraService compraService, CompraDetallePedidoService compradetallepedidoService, ClienteService clienteService, CalculadoraDescuento calculadoraDescuento) {
+        this.platoService = platoService;
+        this.compraService = compraService;        
+        this.clienteService = clienteService;
+        this.calculadoraDescuento = calculadoraDescuento;
+    }
 
-    
     @GetMapping("/login") 
     public String mostrarLogin() {
         return "ClienteLogin"; 
     }
-            
-    
 
     @GetMapping("/mostrarCarrito")
     public String mostrarCarrito(HttpSession session, Model model) {
@@ -55,7 +55,21 @@ public class CompraController {
         if (compra.getDetalles() == null) {
             compra.setDetalles(new ArrayList<>()); // Inicializa la lista si es null
         }
-        model.addAttribute("compra", compra);  // Añadir la compra al modelo
+
+        double subtotal = compra.calcularTotal();
+
+        // Aplicar Strategy para calcular el descuento (Strategy, Patron de Comportamiento)
+        double descuento = calculadoraDescuento.calcularDescuento(subtotal);
+        
+        // Calcular total final
+        double totalFinal = subtotal - descuento;
+        
+        // Añadir la compra al modelo
+        model.addAttribute("compra", compra);
+        model.addAttribute("subtotal", subtotal);
+        model.addAttribute("descuento", descuento);
+        model.addAttribute("totalFinal", totalFinal);
+        
         return "mostrarPedido";  // Vista del pedido
     }
 
@@ -89,10 +103,7 @@ public class CompraController {
         session.removeAttribute("compraActiva");
 
         return "Confirmacion";
-
-    }
-    
-    
+    }    
     
 
     /*Para guardar de manera temporal*/
@@ -176,7 +187,11 @@ public class CompraController {
         if (compra == null || compra.getDetalles().isEmpty()) {
             return "redirect:/compras/mostrarCarrito";  // Si no hay platos, redirigir al carrito
         }
-
+        double subtotal = compra.calcularTotal();            
+        // Aplicar descuento mediante Strategy
+        double descuento = calculadoraDescuento.calcularDescuento(subtotal);
+        // Guardar el total final con descuento
+        compra.setTotal(subtotal - descuento);
         // Guardar la compra en la base de datos
         compraService.finalizarCompra(compra);
 
@@ -197,7 +212,6 @@ public class CompraController {
 
         return "redirect:/compras/confirmacion";
     }
-    
     
     
     /*-------PARA ELIMINAR UN idCompraDetalle de la tabla temporal*/
