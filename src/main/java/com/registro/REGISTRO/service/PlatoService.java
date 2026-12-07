@@ -17,6 +17,10 @@ public class PlatoService {
     public List<Plato>listarTodas(){
         return platoRepository.findAll();//recupera todo los registros de la base de datos es como un get
     }
+
+    public List<Plato> listarConStockBajoOAgotado(int stockMaximo) {
+        return platoRepository.findByStockLessThanEqualOrderByStockAsc(stockMaximo);
+    }
     
     public Plato guardar (Plato plato){
         return platoRepository.save(plato); //guarda los registros en la base de datos

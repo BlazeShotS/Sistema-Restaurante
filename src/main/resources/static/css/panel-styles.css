@@ -803,6 +803,74 @@ body {
   margin-bottom: .5rem;
 }
 
+/* ---------- ALERTA DE STOCK ---------- */
+.stock-alerta {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2000;
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 2rem));
+  padding: 1rem 2.8rem 1rem 1.1rem;
+  color: #783f43;
+  background-color: #fff1f0;
+  border: 1px solid #f1c5c2;
+  border-left: 4px solid #df8d89;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(90, 45, 45, .14);
+  animation: entrada-alerta-stock .45s cubic-bezier(.2, .8, .2, 1);
+  transition: opacity .3s ease, transform .3s ease;
+}
+
+.stock-alerta.ocultando {
+  opacity: 0;
+  transform: translateX(30px);
+}
+
+.stock-alerta ul {
+  margin-bottom: 0;
+  padding-left: 1.25rem;
+}
+
+.stock-alerta-cerrar {
+  position: absolute;
+  top: .55rem;
+  right: .7rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #783f43;
+  font-size: 1.5rem;
+  line-height: 1;
+  opacity: .6;
+  cursor: pointer;
+}
+
+.stock-alerta-cerrar:hover {
+  opacity: 1;
+}
+
+.stock-alerta strong {
+  color: #71383c;
+}
+
+@keyframes entrada-alerta-stock {
+  from {
+    opacity: 0;
+    transform: translateX(35px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stock-alerta {
+    animation: none;
+  }
+}
+
 /* ---------- OVERLAY ---------- */
 .overlay-menu {
   display: none;

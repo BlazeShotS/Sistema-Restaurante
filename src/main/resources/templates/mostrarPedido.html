@@ -85,6 +85,15 @@
                 </div>
                 <div class="col-lg-4">
                     <div class="card-sge p-4">
+                        <div th:if="${empresa != null}" class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-3">
+                            <h5 class="fw-bold mb-0">
+                                <span th:text="${empresa.nombre}"></span>
+                                <span th:if="${empresa.siglas != null and !#strings.isEmpty(empresa.siglas)}"
+                                      th:text="' (' + ${empresa.siglas} + ')'" class="text-muted fw-normal"></span>
+                            </h5>
+                            <span th:if="${empresa.ruc != null and !#strings.isEmpty(empresa.ruc)}"
+                                  class="text-muted text-nowrap" th:text="'RUC: ' + ${empresa.ruc}"></span>
+                        </div>
                         <h5 class="fw-bold mb-3">Resumen</h5>
                         <div class="sum-row">
                             <span>Subtotal</span>
@@ -100,6 +109,11 @@
                             <span>Descuento</span>
                             <span class="text-success" th:text="'- S/ ' + ${#numbers.formatDecimal(descuento, 1, 2)}">
                             </span>
+                        </div>
+
+                        <div class="sum-row">
+                            <span>IGV incluido (18%)</span>
+                            <span th:text="'S/ ' + ${#numbers.formatDecimal(igvIncluido, 1, 2)}"></span>
                         </div>
 
                         <div class="sum-total">

@@ -9,6 +9,7 @@ import com.registro.REGISTRO.service.ClienteService;
 import com.registro.REGISTRO.service.CompraDetallePedidoService;
 import com.registro.REGISTRO.service.CompraService;
 import com.registro.REGISTRO.service.PlatoService;
+import com.registro.REGISTRO.singleton.ConfiguracionSistema;
 import com.registro.REGISTRO.strategy.CalculadoraDescuento;
 
 import jakarta.servlet.http.HttpSession;
@@ -46,6 +47,7 @@ public class CompraController {
         return "ClienteLogin"; 
     }
 
+    //SINGLETON - STRATEGY
     @GetMapping("/mostrarCarrito")
     public String mostrarCarrito(HttpSession session, Model model) {
         Compra compra = (Compra) session.getAttribute("compraActiva");
@@ -63,12 +65,21 @@ public class CompraController {
         
         // Calcular total final
         double totalFinal = subtotal - descuento;
-        
+
+        // Los precios se consideran incluidos con IGV; se muestra su componente
+        // sobre el total después del descuento, sin volver a sumarlo.
+        ConfiguracionSistema config = ConfiguracionSistema.getInstancia();
+        double igvIncluido = totalFinal * config.getIgv() / (1 + config.getIgv());
+        if (config.getEmpresa() != null) {
+            model.addAttribute("empresa", config.getEmpresa());
+        }
+
         // Añadir la compra al modelo
         model.addAttribute("compra", compra);
         model.addAttribute("subtotal", subtotal);
         model.addAttribute("descuento", descuento);
         model.addAttribute("totalFinal", totalFinal);
+        model.addAttribute("igvIncluido", igvIncluido);
         
         return "mostrarPedido";  // Vista del pedido
     }
@@ -173,7 +184,7 @@ public class CompraController {
 
     
     
-    // Para guardar todo lo de la tabla temporal recién en la base de datos (CUANDO LE DOY AL BOTON COMPRAR)
+    // Para guardar todo lo de la tabla temporal recién en la base de datos (CUANDO LE DOY AL BOTON COMPRAR)  SINGLETON - STRATEGY
     @PostMapping("/comprar")
     public String comprar(HttpSession session,Model model) {
         
@@ -187,7 +198,8 @@ public class CompraController {
         if (compra == null || compra.getDetalles().isEmpty()) {
             return "redirect:/compras/mostrarCarrito";  // Si no hay platos, redirigir al carrito
         }
-        double subtotal = compra.calcularTotal();            
+        double subtotal = compra.calcularTotal();
+
         // Aplicar descuento mediante Strategy
         double descuento = calculadoraDescuento.calcularDescuento(subtotal);
         // Guardar el total final con descuento
