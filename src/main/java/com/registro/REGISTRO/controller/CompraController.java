@@ -5,6 +5,7 @@ import com.registro.REGISTRO.model.Cliente;
 import com.registro.REGISTRO.model.Compra;
 import com.registro.REGISTRO.model.CompraDetallePedido;
 import com.registro.REGISTRO.model.Plato;
+import com.registro.REGISTRO.facade.CompraFacade;
 import com.registro.REGISTRO.service.ClienteService;
 import com.registro.REGISTRO.service.CompraDetallePedidoService;
 import com.registro.REGISTRO.service.CompraService;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 //Strategy permite separar distintas formas de realizar una misma operación en diferentes clases, evitando concentrar todos los algoritmos en una sola clase.
@@ -34,12 +36,14 @@ public class CompraController {
     private final CompraService compraService;          
     private final ClienteService clienteService;
     private final CalculadoraDescuento calculadoraDescuento;
+    private final CompraFacade compraFacade;
 
-    CompraController(PlatoService platoService, CompraService compraService, CompraDetallePedidoService compradetallepedidoService, ClienteService clienteService, CalculadoraDescuento calculadoraDescuento) {
+    CompraController(PlatoService platoService, CompraService compraService, CompraDetallePedidoService compradetallepedidoService, ClienteService clienteService, CalculadoraDescuento calculadoraDescuento, CompraFacade compraFacade) {
         this.platoService = platoService;
         this.compraService = compraService;        
         this.clienteService = clienteService;
         this.calculadoraDescuento = calculadoraDescuento;
+        this.compraFacade = compraFacade;
     }
 
     @GetMapping("/login") 
@@ -186,7 +190,7 @@ public class CompraController {
     
     // Para guardar todo lo de la tabla temporal recién en la base de datos (CUANDO LE DOY AL BOTON COMPRAR)  SINGLETON - STRATEGY
     @PostMapping("/comprar")
-    public String comprar(HttpSession session,Model model) {
+    public String comprar(HttpSession session, RedirectAttributes redirectAttributes) {
         
         Long idCliente = (Long) session.getAttribute("id_cliente");
         if (idCliente == null) {
@@ -197,27 +201,9 @@ public class CompraController {
         Compra compra = (Compra) session.getAttribute("compraActiva");
         if (compra == null || compra.getDetalles().isEmpty()) {
             return "redirect:/compras/mostrarCarrito";  // Si no hay platos, redirigir al carrito
-        }
-        double subtotal = compra.calcularTotal();
-
-        // Aplicar descuento mediante Strategy
-        double descuento = calculadoraDescuento.calcularDescuento(subtotal);
-        // Guardar el total final con descuento
-        compra.setTotal(subtotal - descuento);
-        // Guardar la compra en la base de datos
-        compraService.finalizarCompra(compra);
-
-        // Descontar el stock de los productos comprados
-        for (CompraDetallePedido detalle : compra.getDetalles()) {
-            Plato plato = detalle.getPlato();
-            int cantidadComprada = detalle.getCantidad();//cantidad de stock que el cliente selecciono para comprar
-
-            // Descontar el stock del producto
-            plato.descontarStock(cantidadComprada);
-            platoService.actualizarProducto(plato);
-        }
-
-        model.addAttribute("compra", compra);
+        }          
+        CompraFacade.ResumenCompra resumen = compraFacade.procesarCompra(compra);
+        redirectAttributes.addFlashAttribute("resumenCompra", resumen);
         
         // Limpiar la compra activa en la sesión
         session.removeAttribute("compraActiva");

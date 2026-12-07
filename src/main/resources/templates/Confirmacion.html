@@ -17,6 +17,15 @@
                 <div class="alert alert-info" role="alert" th:text="${mensaje}"></div>
             </div>
 
+            <div th:if="${resumenCompra != null}" class="alert alert-light border">
+                <div th:if="${resumenCompra.nombreRestaurante != null}" class="fw-bold">
+                    <span th:text="${resumenCompra.nombreRestaurante}"></span>
+                    <span th:if="${resumenCompra.siglas != null and !#strings.isEmpty(resumenCompra.siglas)}" th:text="' (' + ${resumenCompra.siglas} + ')'"></span>
+                </div>
+                <div th:if="${resumenCompra.ruc != null}" th:text="'RUC: ' + ${resumenCompra.ruc}"></div>
+                <div th:text="'IGV incluido: S/ ' + ${#numbers.formatDecimal(resumenCompra.igv, 1, 2)}"></div>
+            </div>
+
             <div th:if="${compra}">
                 <h2 class="mb-4 text-success">Detalles de su pedido</h2>
 
